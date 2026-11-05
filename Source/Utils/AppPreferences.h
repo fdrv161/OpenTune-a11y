@@ -68,7 +68,7 @@ struct SharedPreferencesState {
     TrackColorMode trackColorMode = TrackColorMode::Random;
     KeyShortcutConfig::KeyShortcutSettings shortcuts = KeyShortcutConfig::KeyShortcutSettings::getDefault();
     bool suppressEqRemoveConfirmation = false;  ///< 抑制 EQ 工具删除确认弹窗
-    bool lightPitchCorrectionEnabled = true;  ///< 轻量修音开关（AutoTune cycle resampling，默认开）
+    bool lightPitchCorrectionEnabled = true;  ///< 轻量修音开关（AutoTune 周期重采样，默认开）
     bool onboardingShown = false;
     // 首次运行的演示工程已经自动打开过。和 onboardingShown 放在同一份偏好里，
     // 避免只靠旁路标记文件时，中途退出导致下次启动再次自动打开。
@@ -78,9 +78,6 @@ struct SharedPreferencesState {
     TimelineDisplayMode timelineDisplayMode = TimelineDisplayMode::Time;
     TuningConfig::TuningSettings tuning = TuningConfig::TuningSettings::getDefault();
     WholeNoteMoveSnapMode wholeNoteMoveSnapMode = WholeNoteMoveSnapMode::Scale;
-    // Accessibility: play the corrected note after a keyboard edit (like Melodyne's
-    // "Monitor When Editing Blobs"). Navigation with Left/Right always plays.
-    bool auditionAfterKeyboardEdit = true;
     bool noteTransposePreviewEnabled = false;  ///< 拖动音符移调时试听预览
 };
 
@@ -153,8 +150,6 @@ public:
 
     void setWholeNoteMoveSnapMode(WholeNoteMoveSnapMode mode);
     WholeNoteMoveSnapMode getWholeNoteMoveSnapMode() const;
-    void setAuditionAfterKeyboardEdit(bool enabled);
-    bool getAuditionAfterKeyboardEdit() const;
 
     PluginEditorSize getDefaultPluginEditorSize();
     void setDefaultPluginEditorSize(PluginEditorSize size);
