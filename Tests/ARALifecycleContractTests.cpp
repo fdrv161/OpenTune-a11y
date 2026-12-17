@@ -102,6 +102,12 @@ struct OpenTuneDocumentControllerTestAccess
                            [source](const auto& retained) { return retained.get() == source; });
     }
 
+    static void advanceSampleGeneration(OpenTuneDocumentController& controller)
+    {
+        for (auto& source : controller.audioSources_)
+            source.incrementSampleContentGeneration();
+    }
+
     static NotePitchAudition& audition(OpenTuneDocumentController& controller)
     {
         return controller.notePitchAudition_;
@@ -2402,11 +2408,23 @@ bool runContentArchiveVersionRegression(ARA::Host::DocumentController& documentC
                    && pendingAnalysis->getIntAttribute("originalF0State")
                        == static_cast<int>(OpenTune::OriginalF0State::NotRequested),
                "content_archive_v10_continuation_not_rearmed");
-        expect(readyAnalysis != nullptr
-                   && readyAnalysis->getStringAttribute("analysisContinuationPending") == "0"
-                   && readyAnalysis->hasAttribute("sourcePersistentId"),
+    expect(readyAnalysis != nullptr
+               && readyAnalysis->getStringAttribute("analysisContinuationPending") == "0"
+               && readyAnalysis->hasAttribute("sourcePersistentId"),
                "content_archive_v10_stamp_not_adopted");
     }
+
+    // The sample generation is a per-process epoch: it restarts in a new document and
+    // also moves when the host only disables and re-enables sample access. A saved F0
+    // and the user's edits must still be adopted after that counter changes.
+    if (!perturbFixture())
+        return false;
+    OpenTune::OpenTuneDocumentControllerTestAccess::advanceSampleGeneration(*controller);
+    expect(applyRestore(v10Stream, 2, bothModificationIds,
+                        pendingStateDuringRestore, readyStateDuringRestore),
+           "content_archive_generation_change_restore_failed");
+    expect(readyStateDuringRestore == OpenTune::OriginalF0State::Ready,
+           "content_archive_generation_change_rejected_saved_f0");
 
     // Legacy host path at V3: the Extracting migration arms the pending
     // continuation, and the stampless Ready record counts as a mismatch in the

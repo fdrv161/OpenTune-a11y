@@ -1458,7 +1458,11 @@ AraContentArchive::ArchivedF0InputStamp OpenTuneDocumentController::makeArchiveC
 {
     AraContentArchive::ArchivedF0InputStamp stamp;
     stamp.sourcePersistentId = source.getIdentity().persistentId;
-    stamp.sourceSampleGeneration = input.sourceSampleGeneration;
+    // This is a per-process cache epoch, not durable source identity: it resets on
+    // reopen and moves when the host only disables sample access. Comparing it with
+    // a saved archive rejected valid F0 and user edits after reopening a project.
+    // Keep the archive field at zero so saving is deterministic for the same audio.
+    stamp.sourceSampleGeneration = 0;
     stamp.sourceStartSeconds = input.sourceStartSeconds;
     stamp.sourceEndSeconds = input.sourceEndSeconds;
     stamp.sourceSampleRate = input.sourceSampleRate;

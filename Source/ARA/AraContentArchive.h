@@ -29,6 +29,9 @@ struct ArchivedSourceWindow
 struct ArchivedF0InputStamp
 {
     juce::String sourcePersistentId;
+    // Kept only to read archives written before the generation was excluded from
+    // provenance: the runtime counter restarts in every new process and also moves
+    // when the host merely releases/re-enables sample access.
     uint64_t sourceSampleGeneration{0};
     double sourceStartSeconds{0.0};
     double sourceEndSeconds{0.0};
@@ -39,7 +42,6 @@ struct ArchivedF0InputStamp
     bool operator==(const ArchivedF0InputStamp& rhs) const noexcept
     {
         return sourcePersistentId == rhs.sourcePersistentId
-            && sourceSampleGeneration == rhs.sourceSampleGeneration
             && std::abs(sourceStartSeconds - rhs.sourceStartSeconds) < 1e-9
             && std::abs(sourceEndSeconds - rhs.sourceEndSeconds) < 1e-9
             && std::abs(sourceSampleRate - rhs.sourceSampleRate) < 1e-9
